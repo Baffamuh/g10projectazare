@@ -21,10 +21,10 @@ function Programs() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!f.name.trim()) return toast.error("Enter a program name");
+    if (!f.name.trim()) { toast.error("Enter a program name"); return; }
     const row = { name: f.name.trim(), description: f.description || null, min_down_pct: Number(f.min_down_pct) || 0, max_months: Number(f.max_months) || 1, active: f.active };
     const { error } = editing ? await supabase.from("easy_buy_programs").update(row).eq("id", editing) : await supabase.from("easy_buy_programs").insert({ ...row, sort: data.length + 1 });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(editing ? "Program updated" : "Program added");
     setF(empty); setEditing(null); refresh();
   }
