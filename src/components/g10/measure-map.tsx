@@ -18,6 +18,9 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
   const [base, setBase] = useState<"street" | "sat">("street");
   const [walk, setWalk] = useState<WalkState>("idle");
   const [pos, setPos] = useState<{ lat: number; lng: number; acc: number } | null>(null);
+  const [flash, setFlash] = useState<number | null>(null);
+  const [trail, setTrail] = useState<LatLng[]>([]);
+  const trailLayer = useRef<LT.Polyline | null>(null);
   const watchId = useRef<number | null>(null);
   const walkRef = useRef<WalkState>("idle");
   walkRef.current = walk;
@@ -51,8 +54,8 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
     if (!Lm || !g) return;
     g.clearLayers();
     const ll = pts.map((p) => [p.lat, p.lng] as [number, number]);
-    if (pts.length >= 3) Lm.polygon(ll, { color: "#0D472B", weight: 3, fillColor: "#C9A227", fillOpacity: 0.25 }).addTo(g);
-    else if (pts.length === 2) Lm.polyline(ll, { color: "#0D472B", weight: 3 }).addTo(g);
+    if (pts.length >= 3) Lm.polygon(ll, { color: "#1F5A2E", weight: 6, fillColor: "#B5D67A", fillOpacity: 0.5 }).addTo(g);
+    else if (pts.length === 2) Lm.polyline(ll, { color: "#1F5A2E", weight: 6 }).addTo(g);
     const n = pts.length;
     const edges = n >= 3 ? n : n - 1;
     for (let i = 0; i < edges; i++) {
@@ -60,13 +63,13 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
       const d = distanceM(a, b);
       Lm.marker([(a.lat + b.lat) / 2, (a.lng + b.lng) / 2], {
         interactive: false,
-        icon: Lm.divIcon({ className: "", html: `<div style="background:#fff;border:1px solid #0D472B;color:#0D472B;border-radius:6px;padding:1px 5px;font:600 11px Manrope,sans-serif;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block">${fmt(d * M_TO_FT)} ft · ${fmt(d)} m</div>`, iconSize: [0, 0] }),
+        icon: Lm.divIcon({ className: "", html: `<div style="background:#1F5A2E;color:#fff;border-radius:8px;padding:3px 8px;font:700 12px Manrope,sans-serif;white-space:nowrap;transform:translate(-50%,-50%);display:inline-block;box-shadow:0 1px 3px rgba(0,0,0,.3)">${fmt(d * M_TO_FT, 0)} ft · ${fmt(d)} m</div>`, iconSize: [0, 0] }),
       }).addTo(g);
     }
     pts.forEach((p, i) => {
       const mk = Lm.marker([p.lat, p.lng], {
         draggable: walkRef.current !== "walking",
-        icon: Lm.divIcon({ className: "", html: `<div style="width:26px;height:26px;border-radius:50%;background:#0D472B;color:#fff;border:2px solid #C9A227;display:grid;place-items:center;font:700 12px Sora,sans-serif;transform:translate(-50%,-50%)">${i + 1}</div>`, iconSize: [0, 0] }),
+        icon: Lm.divIcon({ className: "", html: `<div style="position:relative;transform:translate(-50%,-50%);width:30px;height:30px"><div style="width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid #1F5A2E;box-sizing:border-box"></div><div style="position:absolute;left:26px;top:2px;background:#fff;color:#222;border-radius:6px;padding:1px 8px;font:700 12px Sora,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.3)">${i + 1}</div></div>`, iconSize: [0, 0] }),
       }).addTo(g);
       mk.on("dragend", () => { const q = mk.getLatLng(); setPts((arr) => arr.map((x, j) => (j === i ? { lat: q.lat, lng: q.lng } : x))); });
     });
@@ -80,6 +83,14 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
     else layers.current.me.setLatLng([pos.lat, pos.lng]);
   }, [pos]);
 
+  useEffect(() => {
+    const Lm = L.current; const m = map.current;
+    if (!Lm || !m) return;
+    const ll = trail.map((p) => [p.lat, p.lng] as [number, number]);
+    if (!trailLayer.current) trailLayer.current = Lm.polyline(ll, { color: "#2563eb", weight: 4, dashArray: "6 6" }).addTo(m);
+    else trailLayer.current.setLatLngs(ll);
+  }, [trail]);
+
   function startWalk() {
     if (!("geolocation" in navigator)) { toast.error("GPS is not available on this device"); return; }
     setWalk("walking");
@@ -89,6 +100,7 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
       (g) => {
         const p = { lat: g.coords.latitude, lng: g.coords.longitude, acc: g.coords.accuracy };
         setPos(p);
+        if (walkRef.current === "walking" && g.coords.accuracy <= 30) setTrail((t) => { const last = t[t.length - 1]; return !last || distanceM(last, p) >= 0.8 ? [...t, { lat: p.lat, lng: p.lng }] : t; });
         if (first) { map.current?.setView([p.lat, p.lng], 19); first = false; }
       },
       (err) => { toast.error("GPS error: " + err.message); },
@@ -99,7 +111,9 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
   function markCorner() {
     if (!pos) { toast.error("Waiting for GPS signal…"); return; }
     setPts((p) => [...p, { lat: pos.lat, lng: pos.lng }]);
-    toast.success(`Corner ${pts.length + 1} recorded (±${Math.round(pos.acc)} m)`);
+    if (navigator.vibrate) navigator.vibrate(120);
+    setFlash(pts.length + 1); setTimeout(() => setFlash(null), 1800);
+    toast.success(`Corner ${pts.length + 1} marked (±${Math.round(pos.acc)} m)`);
   }
 
   const s = areaSummary(pts);
@@ -117,7 +131,11 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
           <Button type="button" size="sm" variant="outline" onClick={() => setPts((p) => p.slice(0, -1))} disabled={!pts.length}><Undo2 /> Undo</Button>
           <Button type="button" size="sm" variant="outline" onClick={() => setPts([])} disabled={!pts.length}><Trash2 /> Clear</Button>
         </div>
-        <div ref={el} className="h-[60vh] min-h-[380px] w-full overflow-hidden rounded-2xl border" />
+        <div className="relative">
+          <div ref={el} className="h-[60vh] min-h-[380px] w-full overflow-hidden rounded-2xl border" />
+          {walk === "walking" && <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow">● Recording walk · {trail.length} points</div>}
+          {flash != null && <div className="pointer-events-none absolute inset-x-0 top-1/3 z-[500] mx-auto w-fit rounded-2xl bg-primary px-6 py-4 text-center font-display text-xl font-bold text-primary-foreground shadow-lg">Corner {flash} marked ✓</div>}
+        </div>
         <p className="mt-2 text-xs text-muted-foreground">Tap the map to drop numbered corner pins. Drag pins to adjust.</p>
       </div>
       <aside className="space-y-4">
@@ -134,11 +152,11 @@ export default function MeasureMap({ onUse }: { onUse?: (r: MeasureResult) => vo
         </div>
         <div className="rounded-2xl border bg-card p-5">
           <h3 className="flex items-center gap-2 font-display font-bold text-primary-deep"><MapPin className="size-4" /> GPS Walk Mode</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Walk to each corner of the plot and tap “Mark corner”.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Tap Start and walk the boundary — a dotted line follows you. Tap “Mark corner” at each corner. Finish closes the shape and calculates the area.</p>
           {pos && <p className="mt-2 text-xs">GPS accuracy: ±{Math.round(pos.acc)} m</p>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             {walk === "idle" || walk === "done" ? (
-              <Button type="button" className="col-span-2" onClick={() => { if (walk === "done") setPts([]); startWalk(); }}><Play /> Start</Button>
+              <Button type="button" className="col-span-2" onClick={() => { if (walk === "done") setPts([]); setTrail([]); startWalk(); }}><Play /> Start</Button>
             ) : walk === "walking" ? (
               <>
                 <Button type="button" variant="gold" className="col-span-2" onClick={markCorner}><Crosshair /> Mark corner</Button>

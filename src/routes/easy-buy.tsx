@@ -2,6 +2,8 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { siteSettingsQuery } from "@/lib/settings";
 import { EasyBuyCalculator } from "@/components/g10/easy-buy-calculator";
 import { Button } from "@/components/ui/button";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/easy-buy")({
   beforeLoad: async ({ context }) => {
@@ -29,9 +31,27 @@ export const Route = createFileRoute("/easy-buy")({
             <li key={t} className="rounded-xl border bg-card p-3 font-medium">{t}</li>
           ))}
         </ul>
+        <Programs />
         <Button asChild size="lg" className="mt-6"><Link to="/properties" search={{ easy: true }}>See Easy Buy properties</Link></Button>
       </div>
       <EasyBuyCalculator />
     </div>
   ),
 });
+
+function Programs() {
+  const { data = [] } = useQuery({ queryKey: ["easy_buy_programs", "public"], queryFn: async () => { const { data } = await supabase.from("easy_buy_programs").select("id,name,description,min_down_pct,max_months").eq("active", true).order("sort"); return data ?? []; } });
+  if (!data.length) return null;
+  return (
+    <div className="mt-6 space-y-3">
+      <h2 className="font-display text-xl font-bold text-primary-deep">Our programs</h2>
+      {data.map((p) => (
+        <div key={p.id} className="rounded-xl border-2 border-gold bg-card p-4">
+          <div className="font-display font-bold">{p.name}</div>
+          {p.description && <div className="text-sm text-muted-foreground">{p.description}</div>}
+          <div className="mt-1 text-xs font-semibold text-primary">From {p.min_down_pct}% down · up to {p.max_months} months</div>
+        </div>
+      ))}
+    </div>
+  );
+}

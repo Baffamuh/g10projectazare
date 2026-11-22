@@ -43,6 +43,39 @@ export type Database = {
           },
         ]
       }
+      easy_buy_programs: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string | null
+          id: string
+          max_months: number
+          min_down_pct: number
+          name: string
+          sort: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          max_months?: number
+          min_down_pct?: number
+          name: string
+          sort?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          max_months?: number
+          min_down_pct?: number
+          name?: string
+          sort?: number
+        }
+        Relationships: []
+      }
       inquiries: {
         Row: {
           created_at: string

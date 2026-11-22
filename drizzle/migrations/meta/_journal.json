@@ -43,6 +43,13 @@
       "when": 1795326186139,
       "tag": "0005_lock_down_staff_roles_and_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795388618204,
+      "tag": "0006_easy_buy_programs",
+      "breakpoints": true
     }
   ]
 }

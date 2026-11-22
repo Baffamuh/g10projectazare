@@ -122,20 +122,36 @@ function Index() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16">
-        <h2 className="mb-6 text-2xl font-bold text-primary-deep">Zones in Azare</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {zones.map((z) => (
-            <Link key={z.id} to="/properties" search={{ zone: z.name }} className="rounded-2xl border bg-card p-4 hover:border-primary">
-              <div className="font-display font-semibold">{z.name}</div>
-              <div className="mt-1 line-clamp-2 text-sm text-muted-foreground">{z.description}</div>
-              <div className="mt-2 text-xs font-semibold text-primary">{props.filter((p) => p.zone_id === z.id).length} listings</div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <ZonePicker zones={zones} props={props} />
 
       <TestimonialsAndCta />
     </>
+  );
+}
+
+function ZonePicker({ zones, props }: { zones: { id: string; name: string; description: string | null }[]; props: { zone_id: string | null }[] }) {
+  const [id, setId] = useState("");
+  const z = zones.find((x) => x.id === id) ?? zones[0];
+  if (!z) return null;
+  const count = props.filter((p) => p.zone_id === z.id).length;
+  return (
+    <section className="mx-auto max-w-3xl px-4 pb-16">
+      <div className="rounded-3xl border bg-card p-6 shadow-card">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gold-foreground">Explore by location</p>
+        <h2 className="mt-1 text-2xl font-bold text-primary-deep">Zones in Azare</h2>
+        <label htmlFor="zone-pick" className="sr-only">Choose a zone</label>
+        <select id="zone-pick" value={z.id} onChange={(e) => setId(e.target.value)} className="mt-4 h-12 w-full rounded-xl border bg-background px-4 font-semibold text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+          {zones.map((x) => <option key={x.id} value={x.id}>{x.name}{x.description ? ` — ${x.description}` : ""}</option>)}
+        </select>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-secondary p-4">
+          <div>
+            <div className="font-display text-lg font-bold text-primary-deep">{z.name}</div>
+            <div className="text-sm text-muted-foreground">{z.description}</div>
+            <div className="mt-1 text-xs font-semibold text-primary">{count} listing{count === 1 ? "" : "s"} available</div>
+          </div>
+          <Button asChild><Link to="/properties" search={{ zone: z.name }}>View properties</Link></Button>
+        </div>
+      </div>
+    </section>
   );
 }
