@@ -36,6 +36,13 @@
       "when": 1795325921061,
       "tag": "0004_tighten_site_settings_read",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795326186139,
+      "tag": "0005_lock_down_staff_roles_and_photos",
+      "breakpoints": true
     }
   ]
 }
