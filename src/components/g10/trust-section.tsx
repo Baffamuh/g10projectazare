@@ -6,8 +6,6 @@ import { BROCHURE_URL } from "@/lib/images";
 const STATS = [
   { n: "500+", t: "Plots allocated" },
   { n: "6", t: "Zones in Azare" },
-  { n: "6", t: "Zones in Azare" },
-  { n: "24", t: "Months max. to pay" },
 ];
 const TESTIMONIALS = [
   { name: "Aminu B.", role: "Teacher, Azare", text: "I paid for my Chara-Chara plot monthly without stress. The team showed me the beacons themselves." },
@@ -18,7 +16,7 @@ const TESTIMONIALS = [
 export function TrustStats() {
   return (
     <section className="bg-primary-deep text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 text-center lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-10 text-center">
         {STATS.map((s) => (
           <div key={s.t}><div className="font-display text-4xl font-extrabold text-gold">{s.n}</div><div className="mt-1 text-sm text-primary-foreground/80">{s.t}</div></div>
         ))}

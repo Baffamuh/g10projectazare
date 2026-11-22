@@ -1,4 +1,4 @@
-import { EASY_BUY_ENABLED } from "@/lib/easybuy";
+import { useEasyBuy } from "@/lib/settings";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/properties/")({
 const selectCls = "h-10 rounded-lg border bg-card px-3 text-sm";
 
 function PropertiesPage() {
+  const easyBuy = useEasyBuy();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/properties/" });
   const { data: props = [], isLoading } = useQuery(propertiesQuery());
@@ -67,7 +68,7 @@ function PropertiesPage() {
           <option value="">All zones</option>
           {zones.map((z) => <option key={z.id} value={z.name}>{z.name}</option>)}
         </select>
-        {EASY_BUY_ENABLED && <label className="col-span-2 flex h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium">
+        {easyBuy && <label className="col-span-2 flex h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium">
           <input type="checkbox" checked={!!search.easy} onChange={(e) => set({ easy: e.target.checked || undefined })} /> Easy Buy only
         </label>}
       </div>

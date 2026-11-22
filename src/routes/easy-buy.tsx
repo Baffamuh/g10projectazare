@@ -1,16 +1,21 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { EASY_BUY_ENABLED } from "@/lib/easybuy";
+import { siteSettingsQuery } from "@/lib/settings";
 import { EasyBuyCalculator } from "@/components/g10/easy-buy-calculator";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/easy-buy")({
-  beforeLoad: () => { if (!EASY_BUY_ENABLED) throw redirect({ to: "/properties" }); },
+  beforeLoad: async ({ context }) => {
+    const s = await context.queryClient.ensureQueryData(siteSettingsQuery());
+    if (!s.easyBuyEnabled) throw redirect({ to: "/properties" });
+  },
   head: () => ({
     meta: [
       { title: "EASY BUY Installment Plan — G10 City Project Azare" },
       { name: "description", content: "Zero-interest installment plan for plots and houses in Azare. Pay over 3, 6, 12 or 24 months." },
       { property: "og:title", content: "G10 EASY BUY — pay small-small, no interest" },
       { property: "og:description", content: "Calculate your monthly payment and apply on WhatsApp." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: () => (

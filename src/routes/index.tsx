@@ -9,7 +9,7 @@ import heroImg from "@/assets/hero-estate.jpg";
 import { Button } from "@/components/ui/button";
 import { FeaturedEstates } from "@/components/g10/featured-estates";
 import { EasyBuyCalculator } from "@/components/g10/easy-buy-calculator";
-import { EASY_BUY_ENABLED } from "@/lib/easybuy";
+import { useEasyBuy } from "@/lib/settings";
 import { PropertyCard } from "@/components/g10/property-card";
 import { TrustStats, TestimonialsAndCta } from "@/components/g10/trust-section";
 import { WhatsAppIcon } from "@/components/g10/whatsapp-icon";
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const easyBuy = useEasyBuy();
   const { data: props = [] } = useQuery(propertiesQuery());
   const { data: zones = [] } = useQuery(zonesQuery());
   const latest = props.filter((p) => p.status !== "sold").slice(0, 6);
@@ -46,11 +47,11 @@ function Index() {
         <img src={heroImg} alt="G10 estate in Azare" width={1600} height={640} className="absolute inset-0 -z-10 h-full w-full object-cover" />
         <div className="absolute inset-0 -z-10 bg-hero-overlay" />
         <div className="mx-auto max-w-7xl px-4 pb-14 pt-24 sm:pb-20 sm:pt-36">
-          <span className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">{EASY_BUY_ENABLED ? "EASY BUY · Biya a hankali" : "Azare · Bauchi State"}</span>
+          <span className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-bold text-gold-foreground">{easyBuy ? "EASY BUY · Biya a hankali" : "Azare · Bauchi State"}</span>
           <h1 className="mt-4 max-w-3xl text-4xl font-extrabold leading-tight text-primary-foreground sm:text-6xl">
             Own land in Azare — <span className="text-gold">without the pressure.</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base text-primary-foreground/85 sm:text-lg">{COMPANY.motto}. Plots, houses, shops and farmland with {EASY_BUY_ENABLED ? "flexible zero-interest installments" : "trusted documentation"}.</p>
+          <p className="mt-4 max-w-xl text-base text-primary-foreground/85 sm:text-lg">{COMPANY.motto}. Plots, houses, shops and farmland with {easyBuy ? "flexible zero-interest installments" : "trusted documentation"}.</p>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Button asChild variant="gold" size="lg"><Link to="/properties">Browse properties</Link></Button>
             <Button asChild variant="heroOutline" size="lg">
@@ -76,7 +77,7 @@ function Index() {
       <section className="border-b bg-card">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-6 lg:grid-cols-4">
           {[
-            EASY_BUY_ENABLED ? { icon: Wallet, t: "0% interest", d: "Easy Buy installments" } : { icon: Wallet, t: "Fair prices", d: "Plots, houses & shops" },
+            easyBuy ? { icon: Wallet, t: "0% interest", d: "Easy Buy installments" } : { icon: Wallet, t: "Fair prices", d: "Plots, houses & shops" },
             { icon: ShieldCheck, t: "Verified plots", d: "Surveyed 50×100ft" },
             { icon: MapPinned, t: "6 zones", d: "Across Azare" },
             { icon: Building2, t: "7 Business Services", d: "Property, blocks & more" },
@@ -95,7 +96,7 @@ function Index() {
 
       <DivisionsSection />
 
-      {EASY_BUY_ENABLED && <section className="bg-secondary/60">
+      {easyBuy && <section className="bg-secondary/60">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 lg:grid-cols-2">
           <div>
             <div className="text-sm font-semibold uppercase tracking-wider text-gold">The EASY BUY plan</div>

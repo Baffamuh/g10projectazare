@@ -5,7 +5,7 @@ import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PropertyCard } from "@/components/g10/property-card";
 import { propertiesQuery, zonesQuery } from "@/lib/data";
-import { recommendProperties } from "@/lib/recommend.functions";
+import { matchProperties } from "@/lib/match";
 
 export const Route = createFileRoute("/find-my-plot")({
   head: () => ({
@@ -32,11 +32,12 @@ function FindMyPlot() {
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState<{ picks: { code: string; reason: string }[]; error: string | null } | null>(null);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     try {
-      const r = await recommendProperties({ data: { budget: Number(budget.replace(/\D/g, "")), zone, needs } });
+      const picks = matchProperties(props, { budget: Number(budget.replace(/\D/g, "")), zone, needs });
+      const r = { picks, error: null };
       setRes(r);
       window.__lovableEvents?.track?.("project.plot_recommendation_requested", { zone: zone || "any", results: r.picks.length });
     } catch { setRes({ picks: [], error: "Something went wrong. Please try again." }); }

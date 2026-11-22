@@ -8,5 +8,3 @@ export function easyBuyPlan(price: number, downPct: number, months: number) {
   return { down, balance, monthly, total: price, interest: 0 };
 }
 
-/** Master switch: set to true to show Easy Buy across the site again. */
-export const EASY_BUY_ENABLED = false;
