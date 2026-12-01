@@ -7,6 +7,7 @@ import { siteSettingsQuery } from "@/lib/settings";
 import { supabase } from "@/integrations/supabase/client";
 import { propertiesQuery } from "@/lib/data";
 import { naira } from "@/lib/brand";
+import { OwnerHandover } from "@/components/g10/owner-handover";
 
 export const Route = createFileRoute("/admin/")({ component: Dashboard });
 
@@ -61,6 +62,7 @@ function Dashboard() {
           </div>
         ))}
       </div>
+      <OwnerHandover />
     </div>
   );
 }

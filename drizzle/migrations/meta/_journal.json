@@ -50,6 +50,13 @@
       "when": 1795388618204,
       "tag": "0006_easy_buy_programs",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796105629280,
+      "tag": "0007_owner_handover_and_demo_cleanup",
+      "breakpoints": true
     }
   ]
 }

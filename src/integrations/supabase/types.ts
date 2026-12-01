@@ -153,6 +153,30 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_handovers: {
+        Row: {
+          completed: boolean
+          created_at: string
+          id: number
+          owner_user_id: string
+          previous_user_id: string
+        }
+        Insert: {
+          completed?: boolean
+          created_at?: string
+          id?: number
+          owner_user_id: string
+          previous_user_id: string
+        }
+        Update: {
+          completed?: boolean
+          created_at?: string
+          id?: number
+          owner_user_id?: string
+          previous_user_id?: string
+        }
+        Relationships: []
+      }
       properties: {
         Row: {
           area_id: string | null
@@ -166,6 +190,7 @@ export type Database = {
           easy_buy: boolean
           featured: boolean
           id: string
+          is_demo: boolean
           lat: number | null
           lng: number | null
           price: number
@@ -191,6 +216,7 @@ export type Database = {
           easy_buy?: boolean
           featured?: boolean
           id?: string
+          is_demo?: boolean
           lat?: number | null
           lng?: number | null
           price?: number
@@ -216,6 +242,7 @@ export type Database = {
           easy_buy?: boolean
           featured?: boolean
           id?: string
+          is_demo?: boolean
           lat?: number | null
           lng?: number | null
           price?: number
@@ -446,6 +473,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      approve_owner_handover: {
+        Args: { _owner_id: string }
+        Returns: undefined
+      }
+      delete_demo_properties: { Args: never; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

@@ -7,6 +7,7 @@ import { propertiesQuery, zonesQuery } from "@/lib/data";
 import { CATEGORY_LABEL, type Category } from "@/lib/codes";
 import { naira } from "@/lib/brand";
 import { CopyLinkButton } from "@/components/g10/copy-link-button";
+import { DeleteDemoProperties } from "@/components/g10/delete-demo-properties";
 
 export const Route = createFileRoute("/admin/properties/")({ component: AdminProps });
 
@@ -22,9 +23,9 @@ function AdminProps() {
 
   return (
     <div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-primary-deep">Properties</h1>
-        <Button asChild><Link to="/admin/properties/new">+ New listing</Link></Button>
+        <div className="flex flex-wrap gap-2"><DeleteDemoProperties /><Button asChild><Link to="/admin/properties/new">+ New listing</Link></Button></div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
         <Input className="col-span-2 h-9 sm:w-56" placeholder="Search code, title, plot…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />

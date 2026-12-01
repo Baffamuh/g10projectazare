@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Owner handover requires current-admin approval of a verified registered account and completion by the new owner; public registration must never grant roles or delete accounts.
+- Privileged account deletion runs in authenticated server functions after caller-role and handover-participant checks; only the recorded outgoing account is removed.
+- Demo cleanup uses explicit original-sample markers and preserves listings linked to photos, inquiries or sales; saving an edited listing clears its sample marker.
+- Measurement uses geodesic estimates with exact feet conversions, fresh GPS quality gating and explicit finish validation; never represent phone GPS as a certified survey.
+- The operating manual is an admin child route with print styling, so it remains behind the existing staff gate.

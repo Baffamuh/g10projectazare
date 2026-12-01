@@ -98,6 +98,10 @@
   --gradient-hero: linear-gradient(180deg, oklch(0.2 0.05 157 / 0.35) 0%, oklch(0.2 0.05 157 / 0.92) 100%);
   --gradient-emerald: linear-gradient(135deg, oklch(0.26 0.06 157), oklch(0.38 0.08 155));
   --shadow-card: 0 10px 30px -14px oklch(0.26 0.06 157 / 0.28);
+  --map-boundary: #1f5a2e;
+  --map-fill: #b5d67a;
+  --map-track: #2374ad;
+  --map-pin: #ffffff;
 }
 
 @layer base {
@@ -110,11 +114,16 @@
 @utility bg-emerald-gradient { background-image: var(--gradient-emerald); }
 @utility shadow-card { box-shadow: var(--shadow-card); }
 
+.measure-edge { background: var(--map-boundary); color: var(--map-pin); border-radius: 6px; padding: 3px 8px; font: 700 12px var(--font-sans); white-space: nowrap; transform: translate(-50%, -50%); display: inline-block; box-shadow: var(--shadow-card); }
+.measure-pin { width: 30px; height: 30px; border-radius: 50%; border: 4px solid var(--map-boundary); background: var(--map-pin); color: var(--map-boundary); display: grid; place-items: center; font: 700 13px var(--font-sans); transform: translate(-50%, -50%); }
+
 @media print {
   .no-print { display: none !important; }
   body { background: white; }
   @page { size: A4; margin: 0; }
   footer { display: none !important; }
   .receipt-a4 { box-shadow: none !important; width: 210mm !important; min-height: 0 !important; padding: 14mm !important; }
+  .owner-manual { max-width: none; padding: 14mm; }
+  .manual-section { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

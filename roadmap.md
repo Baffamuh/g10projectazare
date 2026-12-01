@@ -1,4 +1,8 @@
 # Roadmap
+- [ ] Secure registered-owner approval and old-account removal after owner sign-in
+- [ ] Confirmed demo-only property cleanup preserving real listings and sales
+- [ ] GPS trail, corner, finish and measurement-transfer checks
+- [ ] Professional printable owner operating guide
 - [x] Remove "Staff login" link from public website
 - [x] Free (no-API) Find My Plot matcher
 - [x] Installable phone app (no browser bar when installed)

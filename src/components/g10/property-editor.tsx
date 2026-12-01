@@ -59,6 +59,7 @@ export function PropertyEditor({ id }: { id?: string }) {
     setBusy(true);
     try {
       const row = {
+        is_demo: false,
         title: f.title.trim(), description: f.description || null, category: f.category, transaction: f.transaction,
         condition: isHouse ? (f.condition as Condition) : null, price: Number(f.price) || 0, easy_buy: f.easy_buy,
         unit_no: f.unit_no || null, units_available: Number(f.units_available) || 0, size_text: f.size_text || null,
