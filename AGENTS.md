@@ -34,3 +34,6 @@ use the editor.
 - Demo cleanup uses explicit original-sample markers and preserves listings linked to photos, inquiries or sales; saving an edited listing clears its sample marker.
 - Measurement uses geodesic estimates with exact feet conversions, fresh GPS quality gating and explicit finish validation; never represent phone GPS as a certified survey.
 - The operating manual is an admin child route with print styling, so it remains behind the existing staff gate.
+- Arena booking evidence stays in a private storage bucket; public tracking requires both reference and random access key so sequential references cannot expose customers.
+- Arena reservation and approval share a transaction-level lock; booking prices and package eligibility are validated on the server before storage and reservation.
+- Arena reports aggregate totals in the database and paginate exports; PDF receipts are generated locally only from approved booking data to avoid paid services.

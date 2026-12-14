@@ -57,6 +57,20 @@
       "when": 1796105629280,
       "tag": "0007_owner_handover_and_demo_cleanup",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797266669537,
+      "tag": "0008_arena_bookings_and_payments",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797266703386,
+      "tag": "0009_arena_availability_and_reports",
+      "breakpoints": true
     }
   ]
 }

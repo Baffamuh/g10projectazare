@@ -1,0 +1,40 @@
+import { z } from "zod";
+import type { Tables } from "@/integrations/supabase/types";
+export type ArenaSettings = Tables<"arena_settings">;
+export type ArenaBooking = Tables<"arena_bookings"> & { arena_sessions: Tables<"arena_sessions">[] };
+export const ARENA_TYPES = [
+  { id: "regular", name: "Regular booking", rate: 13000, unit: "hour" },
+  { id: "three_days", name: "3 days per week", rate: 12000, unit: "hour" },
+  { id: "monthly", name: "Monthly subscription", rate: 120000, unit: "month" },
+  { id: "morning", name: "Morning training", rate: 7000, unit: "hour" },
+  { id: "evening", name: "Evening training", rate: 7000, unit: "hour" },
+  { id: "event", name: "Events", rate: 20000, unit: "hour" },
+] as const;
+export type ArenaType = typeof ARENA_TYPES[number]["id"];
+export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","event"]), hours: z.coerce.number().int().min(1).max(6), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
+export const trackingSchema = z.object({ reference: z.string().trim().regex(/^G10-ARN-\d{4}-\d{6,}$/), key: z.string().uuid() });
+export function arenaAmount(type: ArenaType, hours: number, sessions: number) { return type === "monthly" ? 120000 : (ARENA_TYPES.find(x=>x.id===type)?.rate ?? 0)*hours*sessions; }
+export function localDate(d: Date) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year:"numeric",month:"2-digit",day:"2-digit" }).format(d); }
+export function arenaTime(d: string) { return new Intl.DateTimeFormat("en-NG", { timeZone:"Africa/Lagos", weekday:"short", day:"numeric", month:"short", year:"numeric",hour:"numeric",minute:"2-digit" }).format(new Date(d)); }
+export function sessionStart(day: string, hour: number) { return new Date(new Date(`${day}T00:00:00+01:00`).getTime()+hour*3600000).toISOString(); }
+export function overlaps(start: string, hours: number, slots: {starts_at:string;ends_at:string}[]) { const s=new Date(start).getTime(); return slots.some(x=>s<new Date(x.ends_at).getTime() && s+hours*3600000>new Date(x.starts_at).getTime()); }
+export function validateSessions(type: ArenaType, hours: number, dates: string[], settings: ArenaSettings, now=Date.now()) {
+  if(new Set(dates).size!==dates.length) throw new Error("Choose different dates for each session.");
+  const sorted=dates.map(x=>new Date(x).getTime()).sort((a,b)=>a-b);
+  if(sorted.some((x,i)=>i>0 && x<(sorted[i-1]??0)+hours*3600000)) throw new Error("Your selected sessions overlap.");
+  if(type==='three_days' && (dates.length!==3 || (sorted[2]??0)-(sorted[0]??0)>6*86400000)) throw new Error("Choose exactly three different days within one week.");
+  if(type==='three_days' && new Set(dates.map(d=>localDate(new Date(d)))).size!==3) throw new Error("Choose three different days.");
+  if(type==='monthly' && (!settings.monthly_sessions || dates.length!==settings.monthly_sessions || hours!==settings.monthly_hours || (sorted.at(-1)??0)-(sorted[0]??0)>30*86400000)) throw new Error("Select the configured monthly sessions and duration within 31 days.");
+  if(!['monthly','three_days'].includes(type) && dates.length!==1) throw new Error("Choose one session for this booking type.");
+  for(const d of dates) {
+    const time=new Date(d).getTime(); if(time<=now || time>now+180*86400000) throw new Error("Choose a future session within six months.");
+    const local=new Date(time+3600000); const h=local.getUTCHours();
+    const businessHour=h<settings.opening_hour && settings.closing_hour>24 ? h+24 : h;
+    if(local.getUTCMinutes()!==0 || local.getUTCSeconds()!==0 || local.getUTCMilliseconds()!==0 || businessHour<settings.opening_hour || businessHour+hours>settings.closing_hour) throw new Error("Choose whole-hour sessions within opening hours.");
+    const start=type==='morning'?settings.morning_start:settings.evening_start;
+    const end=type==='morning'?settings.morning_end:settings.evening_end;
+    if(['morning','evening'].includes(type) && (start===null || end===null || businessHour<start || businessHour+hours>end)) throw new Error("Training times are not configured or this session is outside training hours.");
+  }
+}
+export function csvCell(v: unknown) { const s=String(v??""); return '"'+(/^[=+@\-\t\r]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'; }
+export function downloadText(name:string,text:string,type="text/csv;charset=utf-8") { const url=URL.createObjectURL(new Blob([text],{type})); const a=document.createElement('a'); a.href=url;a.download=name;a.click();URL.revokeObjectURL(url); }

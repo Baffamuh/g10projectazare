@@ -10,3 +10,6 @@
 - [x] Admin dashboard Easy Buy on/off switch wired to whole site
 - [ ] Property details photo zoom/lightbox
 - [ ] Replace placeholder testimonials / "500+" stat with verified data
+- [ ] Arena booking, private payment evidence, tracking, and confirmed receipt downloads
+- [ ] Arena bank settings, staff approval, referrals, weekly reports, and navigation
+- [ ] Arena monthly entitlement activation — waits for owner session allowance

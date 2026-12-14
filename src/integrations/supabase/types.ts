@@ -21,6 +21,7 @@ export type Database = {
           name: string
           zone_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -43,6 +44,152 @@ export type Database = {
           },
         ]
       }
+      arena_bookings: {
+        Row: {
+          access_key: string
+          amount: number
+          booking_type: string
+          commission_amount: number
+          commission_paid: boolean
+          created_at: string
+          customer_name: string
+          hold_until: string
+          hours: number
+          id: string
+          phone: string
+          proof_path: string
+          receipt_no: string | null
+          reference: string
+          referrer_name: string
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_key?: string
+          amount: number
+          booking_type: string
+          commission_amount?: number
+          commission_paid?: boolean
+          created_at?: string
+          customer_name: string
+          hold_until?: string
+          hours: number
+          id?: string
+          phone: string
+          proof_path: string
+          receipt_no?: string | null
+          reference?: string
+          referrer_name?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          access_key?: string
+          amount?: number
+          booking_type?: string
+          commission_amount?: number
+          commission_paid?: boolean
+          created_at?: string
+          customer_name?: string
+          hold_until?: string
+          hours?: number
+          id?: string
+          phone?: string
+          proof_path?: string
+          receipt_no?: string | null
+          reference?: string
+          referrer_name?: string
+          review_note?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      arena_sessions: {
+        Row: {
+          booking_id: string
+          ends_at: string
+          id: string
+          starts_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          ends_at: string
+          id?: string
+          starts_at: string
+        }
+        Update: {
+          booking_id?: string
+          ends_at?: string
+          id?: string
+          starts_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "arena_sessions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "arena_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      arena_settings: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          closing_hour: number
+          evening_end: number | null
+          evening_start: number | null
+          id: number
+          instructions: string
+          monthly_hours: number
+          monthly_sessions: number
+          morning_end: number | null
+          morning_start: number | null
+          opening_hour: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          closing_hour?: number
+          evening_end?: number | null
+          evening_start?: number | null
+          id?: number
+          instructions?: string
+          monthly_hours?: number
+          monthly_sessions?: number
+          morning_end?: number | null
+          morning_start?: number | null
+          opening_hour?: number
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          closing_hour?: number
+          evening_end?: number | null
+          evening_start?: number | null
+          id?: number
+          instructions?: string
+          monthly_hours?: number
+          monthly_sessions?: number
+          morning_end?: number | null
+          morning_start?: number | null
+          opening_hour?: number
+        }
+        Relationships: []
+      }
       easy_buy_programs: {
         Row: {
           active: boolean
@@ -54,6 +201,7 @@ export type Database = {
           name: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -87,6 +235,7 @@ export type Database = {
           property_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -129,6 +278,7 @@ export type Database = {
           status: string
           time_slot: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           estate: string
@@ -161,6 +311,7 @@ export type Database = {
           owner_user_id: string
           previous_user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           created_at?: string
@@ -204,6 +355,7 @@ export type Database = {
           updated_at: string
           zone_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area_id?: string | null
           category: string
@@ -282,6 +434,7 @@ export type Database = {
           sort: number
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -329,6 +482,7 @@ export type Database = {
           receipt_no: string
           sale_date: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           amount_paid?: number
@@ -385,6 +539,7 @@ export type Database = {
           id: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           easy_buy_enabled?: boolean
           id?: number
@@ -404,6 +559,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           area_id: string
           created_at?: string
@@ -432,6 +588,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -452,6 +609,7 @@ export type Database = {
           name: string
           sort: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -477,7 +635,68 @@ export type Database = {
         Args: { _owner_id: string }
         Returns: undefined
       }
-      delete_demo_properties: { Args: never; Returns: number }
+      arena_availability: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          ends_at: string
+          starts_at: string
+        }[]
+      }
+      arena_reserve: {
+        Args: {
+          _amount: number
+          _dates: string[]
+          _hours: number
+          _name: string
+          _phone: string
+          _proof: string
+          _referrer: string
+          _type: string
+        }
+        Returns: {
+          access_key: string
+          amount: number
+          booking_type: string
+          commission_amount: number
+          commission_paid: boolean
+          created_at: string
+          customer_name: string
+          hold_until: string
+          hours: number
+          id: string
+          phone: string
+          proof_path: string
+          receipt_no: string | null
+          reference: string
+          referrer_name: string
+          review_note: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "arena_bookings"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      arena_review: {
+        Args: {
+          _commission: number
+          _id: string
+          _note: string
+          _paid: boolean
+          _referrer: string
+          _status: string
+        }
+        Returns: undefined
+      }
+      arena_summary: { Args: { _from: string; _to: string }; Returns: Json }
+      delete_demo_properties: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -487,7 +706,7 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       next_property_code: { Args: { _prefix: string }; Returns: string }
-      next_receipt_no: { Args: never; Returns: string }
+      next_receipt_no: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "staff"

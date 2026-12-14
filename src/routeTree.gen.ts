@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArenaRouteImport } from './routes/arena'
 import { Route as BookInspectionRouteImport } from './routes/book-inspection'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EasyBuyRouteImport } from './routes/easy-buy'
@@ -22,6 +23,8 @@ import { Route as AdminGuideRouteImport } from './routes/admin.guide'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
 import { Route as AdminMeasureRouteImport } from './routes/admin.measure'
+import { Route as ArenaIndexRouteImport } from './routes/arena.index'
+import { Route as ArenaTrackRouteImport } from './routes/arena.track'
 import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as PropertiesIndexRouteImport } from './routes/properties.index'
 import { Route as PropertiesCodeRouteImport } from './routes/properties.$code'
@@ -44,6 +47,11 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArenaRoute = ArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BookInspectionRoute = BookInspectionRouteImport.update({
@@ -96,6 +104,16 @@ const AdminMeasureRoute = AdminMeasureRouteImport.update({
   path: '/measure',
   getParentRoute: () => AdminRoute,
 } as any)
+const ArenaIndexRoute = ArenaIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ArenaRoute,
+} as any)
+const ArenaTrackRoute = ArenaTrackRouteImport.update({
+  id: '/track',
+  path: '/track',
+  getParentRoute: () => ArenaRoute,
+} as any)
 const PCodeRoute = PCodeRouteImport.update({
   id: '/p/$code',
   path: '/p/$code',
@@ -141,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arena': typeof ArenaRouteWithChildren
   '/book-inspection': typeof BookInspectionRoute
   '/contact': typeof ContactRoute
   '/easy-buy': typeof EasyBuyRoute
@@ -150,9 +169,11 @@ export interface FileRoutesByFullPath {
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/measure': typeof AdminMeasureRoute
+  '/arena/track': typeof ArenaTrackRoute
   '/p/$code': typeof PCodeRoute
   '/properties/$code': typeof PropertiesCodeRoute
   '/admin/': typeof AdminIndexRoute
+  '/arena/': typeof ArenaIndexRoute
   '/properties/': typeof PropertiesIndexRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
@@ -172,9 +193,11 @@ export interface FileRoutesByTo {
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/measure': typeof AdminMeasureRoute
+  '/arena/track': typeof ArenaTrackRoute
   '/p/$code': typeof PCodeRoute
   '/properties/$code': typeof PropertiesCodeRoute
   '/admin': typeof AdminIndexRoute
+  '/arena': typeof ArenaIndexRoute
   '/properties': typeof PropertiesIndexRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
@@ -187,6 +210,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/arena': typeof ArenaRouteWithChildren
   '/book-inspection': typeof BookInspectionRoute
   '/contact': typeof ContactRoute
   '/easy-buy': typeof EasyBuyRoute
@@ -196,9 +220,11 @@ export interface FileRoutesById {
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/locations': typeof AdminLocationsRoute
   '/admin/measure': typeof AdminMeasureRoute
+  '/arena/track': typeof ArenaTrackRoute
   '/p/$code': typeof PCodeRoute
   '/properties/$code': typeof PropertiesCodeRoute
   '/admin/': typeof AdminIndexRoute
+  '/arena/': typeof ArenaIndexRoute
   '/properties/': typeof PropertiesIndexRoute
   '/admin/properties/$id': typeof AdminPropertiesIdRoute
   '/admin/properties/new': typeof AdminPropertiesNewRoute
@@ -212,6 +238,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/arena'
     | '/book-inspection'
     | '/contact'
     | '/easy-buy'
@@ -221,9 +248,11 @@ export interface FileRouteTypes {
     | '/admin/inquiries'
     | '/admin/locations'
     | '/admin/measure'
+    | '/arena/track'
     | '/p/$code'
     | '/properties/$code'
     | '/admin/'
+    | '/arena/'
     | '/properties/'
     | '/admin/properties/$id'
     | '/admin/properties/new'
@@ -243,9 +272,11 @@ export interface FileRouteTypes {
     | '/admin/inquiries'
     | '/admin/locations'
     | '/admin/measure'
+    | '/arena/track'
     | '/p/$code'
     | '/properties/$code'
     | '/admin'
+    | '/arena'
     | '/properties'
     | '/admin/properties/$id'
     | '/admin/properties/new'
@@ -257,6 +288,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/arena'
     | '/book-inspection'
     | '/contact'
     | '/easy-buy'
@@ -266,9 +298,11 @@ export interface FileRouteTypes {
     | '/admin/inquiries'
     | '/admin/locations'
     | '/admin/measure'
+    | '/arena/track'
     | '/p/$code'
     | '/properties/$code'
     | '/admin/'
+    | '/arena/'
     | '/properties/'
     | '/admin/properties/$id'
     | '/admin/properties/new'
@@ -281,6 +315,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ArenaRoute: typeof ArenaRouteWithChildren
   BookInspectionRoute: typeof BookInspectionRoute
   ContactRoute: typeof ContactRoute
   EasyBuyRoute: typeof EasyBuyRoute
@@ -311,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/arena': {
+      id: '/arena'
+      path: '/arena'
+      fullPath: '/arena'
+      preLoaderRoute: typeof ArenaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/book-inspection': {
@@ -382,6 +424,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/measure'
       preLoaderRoute: typeof AdminMeasureRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/arena/': {
+      id: '/arena/'
+      path: '/'
+      fullPath: '/arena/'
+      preLoaderRoute: typeof ArenaIndexRouteImport
+      parentRoute: typeof ArenaRoute
+    }
+    '/arena/track': {
+      id: '/arena/track'
+      path: '/track'
+      fullPath: '/arena/track'
+      preLoaderRoute: typeof ArenaTrackRouteImport
+      parentRoute: typeof ArenaRoute
     }
     '/p/$code': {
       id: '/p/$code'
@@ -472,10 +528,23 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ArenaRouteChildren {
+  ArenaTrackRoute: typeof ArenaTrackRoute
+  ArenaIndexRoute: typeof ArenaIndexRoute
+}
+
+const ArenaRouteChildren: ArenaRouteChildren = {
+  ArenaTrackRoute: ArenaTrackRoute,
+  ArenaIndexRoute: ArenaIndexRoute,
+}
+
+const ArenaRouteWithChildren = ArenaRoute._addFileChildren(ArenaRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  ArenaRoute: ArenaRouteWithChildren,
   BookInspectionRoute: BookInspectionRoute,
   ContactRoute: ContactRoute,
   EasyBuyRoute: EasyBuyRoute,
