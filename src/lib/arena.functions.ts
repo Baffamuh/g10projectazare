@@ -15,6 +15,7 @@ export const submitArenaBooking = createServerFn({method:"POST"}).inputValidator
   const {data:settings,error}=await supabaseAdmin.from('arena_settings').select('*').eq('id',1).single();
   if(error || !settings || !settings.bank_name || !settings.account_number || !settings.account_name) throw new Error("Arena bank details are not yet configured. Please contact G10.");
   validateSessions(data.input.type,data.input.hours,data.input.dates,settings);
+  if(data.input.quotedAmount!==arenaAmount(data.input.type,data.input.hours,data.input.dates.length,settings)) throw new Error("Prices changed. Refresh and confirm the new fee before submitting payment proof.");
   const bytes=new Uint8Array(await data.proof.arrayBuffer());
   const valid=data.proof.type==='application/pdf'?new TextDecoder().decode(bytes.slice(0,5))==='%PDF-':data.proof.type==='image/png'?bytes[0]===137 && bytes[1]===80:data.proof.type==='image/jpeg'?bytes[0]===255 && bytes[1]===216:new TextDecoder().decode(bytes.slice(0,4))==='RIFF' && new TextDecoder().decode(bytes.slice(8,12))==='WEBP';
   if(!valid) throw new Error("The uploaded file does not match its format.");

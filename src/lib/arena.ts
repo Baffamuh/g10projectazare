@@ -11,7 +11,7 @@ export const ARENA_TYPES = [
   { id: "event", name: "Events", rate: 20000, unit: "hour" },
 ] as const;
 export type ArenaType = typeof ARENA_TYPES[number]["id"];
-export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","event"]), hours: z.coerce.number().int().min(1).max(6), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
+export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","event"]), hours: z.coerce.number().int().min(1).max(6), quotedAmount: z.number().positive().max(10000000000), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
 export const trackingSchema = z.object({ reference: z.string().trim().regex(/^G10-ARN-\d{4}-\d{6,}$/), key: z.string().uuid() });
 export function arenaRate(type: ArenaType, settings: ArenaSettings) { return settings[`${type}_rate`]; }
 export function arenaAmount(type: ArenaType, hours: number, sessions: number, settings: ArenaSettings) { return arenaRate(type, settings)*(type === "monthly" ? 1 : hours*sessions); }
