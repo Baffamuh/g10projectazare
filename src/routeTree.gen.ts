@@ -18,6 +18,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as EasyBuyRouteImport } from './routes/easy-buy'
 import { Route as FindMyPlotRouteImport } from './routes/find-my-plot'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminArenaRouteImport } from './routes/admin.arena'
 import { Route as AdminEasyBuyRouteImport } from './routes/admin.easy-buy'
 import { Route as AdminGuideRouteImport } from './routes/admin.guide'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
@@ -77,6 +78,11 @@ const FindMyPlotRoute = FindMyPlotRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminArenaRoute = AdminArenaRouteImport.update({
+  id: '/arena',
+  path: '/arena',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEasyBuyRoute = AdminEasyBuyRouteImport.update({
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/easy-buy': typeof EasyBuyRoute
   '/find-my-plot': typeof FindMyPlotRoute
+  '/admin/arena': typeof AdminArenaRoute
   '/admin/easy-buy': typeof AdminEasyBuyRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/easy-buy': typeof EasyBuyRoute
   '/find-my-plot': typeof FindMyPlotRoute
+  '/admin/arena': typeof AdminArenaRoute
   '/admin/easy-buy': typeof AdminEasyBuyRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/easy-buy': typeof EasyBuyRoute
   '/find-my-plot': typeof FindMyPlotRoute
+  '/admin/arena': typeof AdminArenaRoute
   '/admin/easy-buy': typeof AdminEasyBuyRoute
   '/admin/guide': typeof AdminGuideRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easy-buy'
     | '/find-my-plot'
+    | '/admin/arena'
     | '/admin/easy-buy'
     | '/admin/guide'
     | '/admin/inquiries'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easy-buy'
     | '/find-my-plot'
+    | '/admin/arena'
     | '/admin/easy-buy'
     | '/admin/guide'
     | '/admin/inquiries'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/easy-buy'
     | '/find-my-plot'
+    | '/admin/arena'
     | '/admin/easy-buy'
     | '/admin/guide'
     | '/admin/inquiries'
@@ -388,6 +400,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/arena': {
+      id: '/admin/arena'
+      path: '/arena'
+      fullPath: '/admin/arena'
+      preLoaderRoute: typeof AdminArenaRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/easy-buy': {
@@ -499,6 +518,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminArenaRoute: typeof AdminArenaRoute
   AdminEasyBuyRoute: typeof AdminEasyBuyRoute
   AdminGuideRoute: typeof AdminGuideRoute
   AdminInquiriesRoute: typeof AdminInquiriesRoute
@@ -513,6 +533,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminArenaRoute: AdminArenaRoute,
   AdminEasyBuyRoute: AdminEasyBuyRoute,
   AdminGuideRoute: AdminGuideRoute,
   AdminInquiriesRoute: AdminInquiriesRoute,

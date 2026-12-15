@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { LayoutDashboard, Building2, LogOut, MapPin, Inbox, Receipt, Ruler, Wallet } from "lucide-react";
+import { LayoutDashboard, Building2, LogOut, MapPin, Inbox, Receipt, Ruler, Wallet, CalendarDays } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/admin")({
 });
 
 const NAV = [
+  { to: "/admin/arena", label: "Sport Arena", icon: CalendarDays },
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/properties", label: "Properties", icon: Building2 },
   { to: "/admin/sales", label: "Sales & Receipts", icon: Receipt },

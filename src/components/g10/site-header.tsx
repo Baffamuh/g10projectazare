@@ -12,6 +12,7 @@ import { waLink, COMPANY } from "@/lib/brand";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/properties", label: "Properties" },
+  { to: "/arena", label: "Sport Arena" },
   { to: "/find-my-plot", label: "Find My Plot" },
   { to: "/book-inspection", label: "Inspection" },
   { to: "/about", label: "About" },
@@ -36,13 +37,13 @@ export function SiteHeader() {
           <nav className="hidden items-center gap-1 lg:flex">
             {NAV.map((n) => (
               <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
-                className="rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-primary"
+                className="rounded-md px-2 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-primary"
                 activeProps={{ className: "bg-secondary text-primary" }}>
                 {n.label}
               </Link>
             ))}
             <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 rounded-md px-3 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-primary">Zones <ChevronDown className="size-4" /></DropdownMenuTrigger>
+              <DropdownMenuTrigger className="flex items-center gap-1 rounded-md px-2 py-2 text-sm font-medium text-foreground/80 hover:bg-secondary hover:text-primary">Zones <ChevronDown className="size-4" /></DropdownMenuTrigger>
               <DropdownMenuContent className="z-[1100] w-64">
                 {zones.map((z) => (
                   <DropdownMenuItem key={z.id} asChild>

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, LayoutGrid, Sparkles, Phone } from "lucide-react";
+import { Home, LayoutGrid, Sparkles, CalendarDays, Phone } from "lucide-react";
 import { WhatsAppIcon } from "./whatsapp-icon";
 import { COMPANY, waLink } from "@/lib/brand";
 
@@ -11,7 +11,7 @@ export function MobileActionBar() {
       <Link to="/" activeOptions={{ exact: true }} activeProps={active} className={c}><Home className="size-5" />Home</Link>
       <Link to="/properties" activeProps={active} className={c}><LayoutGrid className="size-5" />Listings</Link>
       <Link to="/find-my-plot" activeProps={active} className={c}><Sparkles className="size-5" />Find Plot</Link>
-      <a href={`tel:${COMPANY.phoneLocal}`} className={c}><Phone className="size-5" />Call</a>
+      <Link to="/arena" activeProps={active} className={c}><CalendarDays className="size-5" />Arena</Link>
       <a href={waLink("Hello G10 City Project")} target="_blank" rel="noreferrer" className={`${c} text-whatsapp`}><WhatsAppIcon className="size-5" />WhatsApp</a>
     </nav>
   );

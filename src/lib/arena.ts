@@ -13,7 +13,8 @@ export const ARENA_TYPES = [
 export type ArenaType = typeof ARENA_TYPES[number]["id"];
 export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","event"]), hours: z.coerce.number().int().min(1).max(6), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
 export const trackingSchema = z.object({ reference: z.string().trim().regex(/^G10-ARN-\d{4}-\d{6,}$/), key: z.string().uuid() });
-export function arenaAmount(type: ArenaType, hours: number, sessions: number) { return type === "monthly" ? 120000 : (ARENA_TYPES.find(x=>x.id===type)?.rate ?? 0)*hours*sessions; }
+export function arenaRate(type: ArenaType, settings: ArenaSettings) { return settings[`${type}_rate`]; }
+export function arenaAmount(type: ArenaType, hours: number, sessions: number, settings: ArenaSettings) { return arenaRate(type, settings)*(type === "monthly" ? 1 : hours*sessions); }
 export function localDate(d: Date) { return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos", year:"numeric",month:"2-digit",day:"2-digit" }).format(d); }
 export function arenaTime(d: string) { return new Intl.DateTimeFormat("en-NG", { timeZone:"Africa/Lagos", weekday:"short", day:"numeric", month:"short", year:"numeric",hour:"numeric",minute:"2-digit" }).format(new Date(d)); }
 export function sessionStart(day: string, hour: number) { return new Date(new Date(`${day}T00:00:00+01:00`).getTime()+hour*3600000).toISOString(); }
@@ -27,7 +28,7 @@ export function validateSessions(type: ArenaType, hours: number, dates: string[]
   if(type==='monthly' && (!settings.monthly_sessions || dates.length!==settings.monthly_sessions || hours!==settings.monthly_hours || (sorted.at(-1)??0)-(sorted[0]??0)>30*86400000)) throw new Error("Select the configured monthly sessions and duration within 31 days.");
   if(!['monthly','three_days'].includes(type) && dates.length!==1) throw new Error("Choose one session for this booking type.");
   for(const d of dates) {
-    const time=new Date(d).getTime(); if(time<=now || time>now+180*86400000) throw new Error("Choose a future session within six months.");
+    const time=new Date(d).getTime(); if(!Number.isFinite(time) || time<=now || time>now+180*86400000) throw new Error("Choose a future session within six months.");
     const local=new Date(time+3600000); const h=local.getUTCHours();
     const businessHour=h<settings.opening_hour && settings.closing_hour>24 ? h+24 : h;
     if(local.getUTCMinutes()!==0 || local.getUTCSeconds()!==0 || local.getUTCMilliseconds()!==0 || businessHour<settings.opening_hour || businessHour+hours>settings.closing_hour) throw new Error("Choose whole-hour sessions within opening hours.");
@@ -37,4 +38,6 @@ export function validateSessions(type: ArenaType, hours: number, dates: string[]
   }
 }
 export function csvCell(v: unknown) { const s=String(v??""); return '"'+(/^[=+@\-\t\r]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'; }
-export function downloadText(name:string,text:string,type="text/csv;charset=utf-8") { const url=URL.createObjectURL(new Blob([text],{type})); const a=document.createElement('a'); a.href=url;a.download=name;a.click();URL.revokeObjectURL(url); }
+export function downloadText(name:string,text:string,type="text/csv;charset=utf-8") { downloadBlob(new Blob([text],{type}),name); }
+
+export function downloadBlob(blob: Blob, name: string) { const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000); }

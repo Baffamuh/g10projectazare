@@ -71,6 +71,13 @@
       "when": 1797266703386,
       "tag": "0009_arena_availability_and_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797310108577,
+      "tag": "0010_arena_editable_rates_and_validation",
+      "breakpoints": true
     }
   ]
 }

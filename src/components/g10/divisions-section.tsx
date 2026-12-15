@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Home, Boxes, UtensilsCrossed, Megaphone, Tractor, Trees, Baby } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "./whatsapp-icon";
@@ -19,6 +20,7 @@ export function DivisionsSection() {
               <div className="grid size-11 place-items-center rounded-xl bg-secondary text-primary"><I className="size-5" /></div>
               <h3 className="mt-3 font-display font-bold">{d.name}</h3>
               <p className="mt-1 flex-1 text-sm text-muted-foreground">{d.desc}</p>
+              {d.icon === "Baby" && <Button asChild size="sm" className="mt-4 self-start"><Link to="/arena">Book Arena Slot</Link></Button>}
               <Button asChild variant="whatsapp" size="sm" className="mt-4 self-start">
                 <a href={waLink(`Hello G10, I'm interested in ${d.name}.`)} target="_blank" rel="noreferrer" onClick={() => window.__lovableEvents?.track?.("project.whatsapp_inquiry_clicked", { source: "division", target: d.name })}><WhatsAppIcon className="size-4" /> {d.cta}</a>
               </Button>

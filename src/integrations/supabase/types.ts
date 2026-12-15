@@ -148,14 +148,20 @@ export type Database = {
           bank_name: string
           closing_hour: number
           evening_end: number | null
+          evening_rate: number
           evening_start: number | null
+          event_rate: number
           id: number
           instructions: string
           monthly_hours: number
+          monthly_rate: number
           monthly_sessions: number
           morning_end: number | null
+          morning_rate: number
           morning_start: number | null
           opening_hour: number
+          regular_rate: number
+          three_days_rate: number
         }
         ComputedFields: never
         Insert: {
@@ -164,14 +170,20 @@ export type Database = {
           bank_name?: string
           closing_hour?: number
           evening_end?: number | null
+          evening_rate?: number
           evening_start?: number | null
+          event_rate?: number
           id?: number
           instructions?: string
           monthly_hours?: number
+          monthly_rate?: number
           monthly_sessions?: number
           morning_end?: number | null
+          morning_rate?: number
           morning_start?: number | null
           opening_hour?: number
+          regular_rate?: number
+          three_days_rate?: number
         }
         Update: {
           account_name?: string
@@ -179,14 +191,20 @@ export type Database = {
           bank_name?: string
           closing_hour?: number
           evening_end?: number | null
+          evening_rate?: number
           evening_start?: number | null
+          event_rate?: number
           id?: number
           instructions?: string
           monthly_hours?: number
+          monthly_rate?: number
           monthly_sessions?: number
           morning_end?: number | null
+          morning_rate?: number
           morning_start?: number | null
           opening_hour?: number
+          regular_rate?: number
+          three_days_rate?: number
         }
         Relationships: []
       }

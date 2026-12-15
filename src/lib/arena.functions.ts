@@ -23,7 +23,7 @@ export const submitArenaBooking = createServerFn({method:"POST"}).inputValidator
   const path=`${crypto.randomUUID()}/payment.${data.proof.type==='application/pdf'?'pdf':data.proof.type==='image/png'?'png':data.proof.type==='image/webp'?'webp':'jpg'}`;
   const {error:uploadError}=await supabaseAdmin.storage.from('arena-payment-proofs').upload(path,bytes,{contentType:data.proof.type,upsert:false});
   if(uploadError) throw new Error('Payment proof could not be uploaded. Please try again.');
-  const {data:b,error:reserveError}=await supabaseAdmin.rpc('arena_reserve',{_name:data.input.name,_phone:data.input.phone,_type:data.input.type,_hours:data.input.hours,_amount:arenaAmount(data.input.type,data.input.hours,data.input.dates.length),_proof:path,_dates:data.input.dates,_referrer:data.input.referrer});
+  const {data:b,error:reserveError}=await supabaseAdmin.rpc('arena_reserve',{_name:data.input.name,_phone:data.input.phone,_type:data.input.type,_hours:data.input.hours,_amount:arenaAmount(data.input.type,data.input.hours,data.input.dates.length,settings),_proof:path,_dates:data.input.dates,_referrer:data.input.referrer});
   if(reserveError){await supabaseAdmin.storage.from('arena-payment-proofs').remove([path]);throw new Error(reserveError.message);}
   return {reference:b.reference,key:b.access_key};
 });
