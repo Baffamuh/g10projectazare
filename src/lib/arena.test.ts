@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { arenaAmount, arenaRate, validateSessions, sessionStart, overlaps, csvCell, bookingSchema, type ArenaSettings } from './arena';
+import { arenaAmount, arenaRate, arenaWhatsAppMessage, validateSessions, sessionStart, overlaps, csvCell, bookingSchema, type ArenaSettings } from './arena';
 const settings: ArenaSettings={id:1,bank_name:'Test Bank',account_name:'Test Only',account_number:'0000000000',instructions:'',opening_hour:6,closing_hour:27,morning_start:6,morning_end:11,evening_start:16,evening_end:20,monthly_sessions:8,monthly_hours:1,regular_rate:13000,three_days_rate:12000,monthly_rate:120000,morning_rate:7000,evening_rate:7000,event_rate:20000};
 const now=new Date('2026-12-15T00:00:00Z').getTime();
 describe('official arena rates',()=>{
@@ -24,3 +24,15 @@ describe('arena session eligibility',()=>{
  it('requires the customer quoted payment amount',()=>expect(bookingSchema.safeParse({name:'Test Customer',phone:'08012345678',type:'regular',hours:1,dates:[sessionStart('2026-12-16',8)]}).success).toBe(false));
 });
 describe('report safety',()=>{it('escapes spreadsheet formulas in exported referrer names',()=>expect(csvCell('=SUM(1,2)')).toBe('"\'=SUM(1,2)"'));});
+describe('WhatsApp arena request',()=>{
+ it('includes the chosen customer, package, session, fee and referral details',()=>{
+  const message=arenaWhatsAppMessage({name:'  Amina Team ',phone:'08012345678',type:'regular',hours:2,dates:[sessionStart('2026-12-18',16)],amount:26000,referrer:'Musa'});
+  expect(message).toContain('Name/team: Amina Team');
+  expect(message).toContain('Package: Regular booking');
+  expect(message).toContain('Duration: 2 hours');
+  expect(message).toContain('₦26,000');
+  expect(message).toContain('Referred by: Musa');
+  expect(message).toContain('attach my payment receipt in this WhatsApp chat');
+  expect(message).toContain('not confirmed until G10 confirms it');
+ });
+});

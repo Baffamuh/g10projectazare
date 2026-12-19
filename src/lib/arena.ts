@@ -19,6 +19,23 @@ export function localDate(d: Date) { return new Intl.DateTimeFormat("en-CA", { t
 export function arenaTime(d: string) { return new Intl.DateTimeFormat("en-NG", { timeZone:"Africa/Lagos", weekday:"short", day:"numeric", month:"short", year:"numeric",hour:"numeric",minute:"2-digit" }).format(new Date(d)); }
 export function sessionStart(day: string, hour: number) { return new Date(new Date(`${day}T00:00:00+01:00`).getTime()+hour*3600000).toISOString(); }
 export function overlaps(start: string, hours: number, slots: {starts_at:string;ends_at:string}[]) { const s=new Date(start).getTime(); return slots.some(x=>s<new Date(x.ends_at).getTime() && s+hours*3600000>new Date(x.starts_at).getTime()); }
+export function arenaWhatsAppMessage(request: {name:string; phone:string; type:ArenaType; hours:number; dates:string[]; amount:number; referrer:string}) {
+  const packageName=ARENA_TYPES.find(x=>x.id===request.type)?.name??request.type;
+  const sessions=request.dates.map(arenaTime).map(x=>`- ${x}`).join("\n");
+  return [
+    "⚽ G10 SPORT ARENA BOOKING REQUEST",
+    `Name/team: ${request.name.trim()}`,
+    `Phone: ${request.phone.trim()}`,
+    `Package: ${packageName}`,
+    `Duration: ${request.hours} hour${request.hours===1?"":"s"}`,
+    `Session(s):\n${sessions}`,
+    `Total fee: ₦${Math.round(request.amount).toLocaleString("en-NG")}`,
+    `Referred by: ${request.referrer.trim()||"Not specified"}`,
+    "",
+    "Please confirm slot availability before I transfer. If I have already paid, I will attach my payment receipt in this WhatsApp chat.",
+    "I understand this request is not confirmed until G10 confirms it.",
+  ].join("\n");
+}
 export function validateSessions(type: ArenaType, hours: number, dates: string[], settings: ArenaSettings, now=Date.now()) {
   if(new Set(dates).size!==dates.length) throw new Error("Choose different dates for each session.");
   const sorted=dates.map(x=>new Date(x).getTime()).sort((a,b)=>a-b);
