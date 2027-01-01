@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { arenaAmount, arenaRate, arenaWhatsAppMessage, validateSessions, sessionStart, overlaps, csvCell, bookingSchema, type ArenaSettings } from './arena';
-const settings: ArenaSettings={id:1,bank_name:'Test Bank',account_name:'Test Only',account_number:'0000000000',instructions:'',opening_hour:6,closing_hour:27,morning_start:6,morning_end:11,evening_start:16,evening_end:20,monthly_sessions:8,monthly_hours:1,regular_rate:13000,three_days_rate:12000,monthly_rate:120000,morning_rate:7000,evening_rate:7000,event_rate:20000};
+const settings: ArenaSettings={id:1,bank_name:'Test Bank',account_name:'Test Only',account_number:'0000000000',instructions:'',opening_hour:6,closing_hour:27,morning_start:6,morning_end:11,evening_start:16,evening_end:20,night_start:22,night_end:26,monthly_sessions:8,monthly_hours:1,regular_rate:13000,three_days_rate:12000,monthly_rate:120000,morning_rate:7000,evening_rate:7000,night_rate:7000,event_rate:20000};
 const now=new Date('2026-12-15T00:00:00Z').getTime();
 describe('official arena rates',()=>{
  it.each([['regular',13000],['three_days',12000],['monthly',120000],['morning',7000],['evening',7000],['event',20000]] as const)('%s uses the official initial rate',(type,rate)=>expect(arenaRate(type,settings)).toBe(rate));

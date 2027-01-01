@@ -50,8 +50,8 @@ export function validateSessions(type: ArenaType, hours: number, dates: string[]
     const local=new Date(time+3600000); const h=local.getUTCHours();
     const businessHour=h<settings.opening_hour && settings.closing_hour>24 ? h+24 : h;
     if(local.getUTCMinutes()!==0 || local.getUTCSeconds()!==0 || local.getUTCMilliseconds()!==0 || businessHour<settings.opening_hour || businessHour+hours>settings.closing_hour) throw new Error("Choose whole-hour sessions within opening hours.");
-    const trainingWindow=type==='morning'?[settings.morning_start,settings.morning_end]:type==='evening'?[settings.evening_start,settings.evening_end]:type==='night'?[settings.night_start,settings.night_end]:null;
-    if(trainingWindow && (trainingWindow[0]===null || trainingWindow[1]===null || businessHour<trainingWindow[0] || businessHour+hours>trainingWindow[1])) throw new Error("Training times are not configured or this session is outside training hours.");
+    const trainingWindow=type==='morning'?{start:settings.morning_start,end:settings.morning_end}:type==='evening'?{start:settings.evening_start,end:settings.evening_end}:type==='night'?{start:settings.night_start,end:settings.night_end}:null;
+    if(trainingWindow && (trainingWindow.start===null || trainingWindow.end===null || businessHour<trainingWindow.start || businessHour+hours>trainingWindow.end)) throw new Error("Training times are not configured or this session is outside training hours.");
   }
 }
 export function csvCell(v: unknown) { const s=String(v??""); return '"'+(/^[=+@\-\t\r]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'; }
