@@ -13,3 +13,4 @@
 - [ ] Arena booking, private payment evidence, tracking, and confirmed receipt downloads
 - [ ] Arena bank settings, staff approval, referrals, weekly reports, and navigation
 - [ ] Arena monthly entitlement activation — waits for owner session allowance
+- [ ] Fix the arena booking error and add admin-configurable Morning, Evening, and Night season times

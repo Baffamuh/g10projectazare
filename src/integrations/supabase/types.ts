@@ -159,6 +159,9 @@ export type Database = {
           morning_end: number | null
           morning_rate: number
           morning_start: number | null
+          night_end: number | null
+          night_rate: number
+          night_start: number | null
           opening_hour: number
           regular_rate: number
           three_days_rate: number
@@ -181,6 +184,9 @@ export type Database = {
           morning_end?: number | null
           morning_rate?: number
           morning_start?: number | null
+          night_end?: number | null
+          night_rate?: number
+          night_start?: number | null
           opening_hour?: number
           regular_rate?: number
           three_days_rate?: number
@@ -202,6 +208,9 @@ export type Database = {
           morning_end?: number | null
           morning_rate?: number
           morning_start?: number | null
+          night_end?: number | null
+          night_rate?: number
+          night_start?: number | null
           opening_hour?: number
           regular_rate?: number
           three_days_rate?: number

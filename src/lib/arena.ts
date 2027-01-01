@@ -8,10 +8,11 @@ export const ARENA_TYPES = [
   { id: "monthly", name: "Monthly subscription", rate: 120000, unit: "month" },
   { id: "morning", name: "Morning training", rate: 7000, unit: "hour" },
   { id: "evening", name: "Evening training", rate: 7000, unit: "hour" },
+  { id: "night", name: "Night training", rate: 7000, unit: "hour" },
   { id: "event", name: "Events", rate: 20000, unit: "hour" },
 ] as const;
 export type ArenaType = typeof ARENA_TYPES[number]["id"];
-export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","event"]), hours: z.coerce.number().int().min(1).max(6), quotedAmount: z.number().positive().max(10000000000), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
+export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","night","event"]), hours: z.coerce.number().int().min(1).max(6), quotedAmount: z.number().positive().max(10000000000), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
 export const trackingSchema = z.object({ reference: z.string().trim().regex(/^G10-ARN-\d{4}-\d{6,}$/), key: z.string().uuid() });
 export function arenaRate(type: ArenaType, settings: ArenaSettings) { return settings[`${type}_rate`]; }
 export function arenaAmount(type: ArenaType, hours: number, sessions: number, settings: ArenaSettings) { return arenaRate(type, settings)*(type === "monthly" ? 1 : hours*sessions); }
@@ -49,9 +50,8 @@ export function validateSessions(type: ArenaType, hours: number, dates: string[]
     const local=new Date(time+3600000); const h=local.getUTCHours();
     const businessHour=h<settings.opening_hour && settings.closing_hour>24 ? h+24 : h;
     if(local.getUTCMinutes()!==0 || local.getUTCSeconds()!==0 || local.getUTCMilliseconds()!==0 || businessHour<settings.opening_hour || businessHour+hours>settings.closing_hour) throw new Error("Choose whole-hour sessions within opening hours.");
-    const start=type==='morning'?settings.morning_start:settings.evening_start;
-    const end=type==='morning'?settings.morning_end:settings.evening_end;
-    if(['morning','evening'].includes(type) && (start===null || end===null || businessHour<start || businessHour+hours>end)) throw new Error("Training times are not configured or this session is outside training hours.");
+    const trainingWindow=type==='morning'?[settings.morning_start,settings.morning_end]:type==='evening'?[settings.evening_start,settings.evening_end]:type==='night'?[settings.night_start,settings.night_end]:null;
+    if(trainingWindow && (trainingWindow[0]===null || trainingWindow[1]===null || businessHour<trainingWindow[0] || businessHour+hours>trainingWindow[1])) throw new Error("Training times are not configured or this session is outside training hours.");
   }
 }
 export function csvCell(v: unknown) { const s=String(v??""); return '"'+(/^[=+@\-\t\r]/.test(s)?"'":"")+s.replaceAll('"','""')+'"'; }
