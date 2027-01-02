@@ -11,6 +11,8 @@ export const ARENA_TYPES = [
   { id: "night", name: "Night training", rate: 7000, unit: "hour" },
   { id: "event", name: "Events", rate: 20000, unit: "hour" },
 ] as const;
+export const MONTHLY_SESSIONS = 8;
+export const MONTHLY_HOURS = 2;
 export type ArenaType = typeof ARENA_TYPES[number]["id"];
 export const bookingSchema = z.object({ name: z.string().trim().min(2).max(120), phone: z.string().trim().regex(/^\+?[0-9 ()-]{7,25}$/), type: z.enum(["regular","three_days","monthly","morning","evening","night","event"]), hours: z.coerce.number().int().min(1).max(6), quotedAmount: z.number().positive().max(10000000000), dates: z.array(z.string().datetime()).min(1).max(31), referrer: z.string().trim().max(160).default(""), website: z.string().max(0).default("") });
 export const trackingSchema = z.object({ reference: z.string().trim().regex(/^G10-ARN-\d{4}-\d{6,}$/), key: z.string().uuid() });
@@ -23,28 +25,35 @@ export function overlaps(start: string, hours: number, slots: {starts_at:string;
 export function arenaWhatsAppMessage(request: {name:string; phone:string; type:ArenaType; hours:number; dates:string[]; amount:number; referrer:string}) {
   const packageName=ARENA_TYPES.find(x=>x.id===request.type)?.name??request.type;
   const sessions=request.dates.map(arenaTime).map(x=>`- ${x}`).join("\n");
+  const schedule=request.type==='monthly'
+    ? `Schedule: ${MONTHLY_SESSIONS} sessions per month (${MONTHLY_SESSIONS/4} sessions per week), ${MONTHLY_HOURS} hours per session.\nThe Arena Director will match these sessions to unbooked times and confirm the schedule.`
+    : `Duration: ${request.hours} hour${request.hours===1?"":"s"}\nSession(s):\n${sessions}`;
   return [
     "⚽ G10 SPORT ARENA BOOKING REQUEST",
     `Name/team: ${request.name.trim()}`,
     `Phone: ${request.phone.trim()}`,
     `Package: ${packageName}`,
-    `Duration: ${request.hours} hour${request.hours===1?"":"s"}`,
-    `Session(s):\n${sessions}`,
+    schedule,
     `Total fee: ₦${Math.round(request.amount).toLocaleString("en-NG")}`,
     `Referred by: ${request.referrer.trim()||"Not specified"}`,
     "",
     "Please confirm slot availability before I transfer. If I have already paid, I will attach my payment receipt in this WhatsApp chat.",
-    "I understand this request is not confirmed until G10 confirms it.",
+    request.type==='monthly'
+      ? "I understand my monthly subscription is not confirmed until the Arena Director assigns and confirms my schedule."
+      : "I understand this request is not confirmed until G10 confirms it.",
   ].join("\n");
 }
 export function validateSessions(type: ArenaType, hours: number, dates: string[], settings: ArenaSettings, now=Date.now()) {
+  if(type==='monthly') {
+    if(hours!==MONTHLY_HOURS || dates.length!==0) throw new Error("Monthly sessions are two hours each and scheduled by the Arena Director.");
+    return;
+  }
   if(new Set(dates).size!==dates.length) throw new Error("Choose different dates for each session.");
   const sorted=dates.map(x=>new Date(x).getTime()).sort((a,b)=>a-b);
   if(sorted.some((x,i)=>i>0 && x<(sorted[i-1]??0)+hours*3600000)) throw new Error("Your selected sessions overlap.");
   if(type==='three_days' && (dates.length!==3 || (sorted[2]??0)-(sorted[0]??0)>6*86400000)) throw new Error("Choose exactly three different days within one week.");
   if(type==='three_days' && new Set(dates.map(d=>localDate(new Date(d)))).size!==3) throw new Error("Choose three different days.");
-  if(type==='monthly' && (!settings.monthly_sessions || dates.length!==settings.monthly_sessions || hours!==settings.monthly_hours || (sorted.at(-1)??0)-(sorted[0]??0)>30*86400000)) throw new Error("Select the configured monthly sessions and duration within 31 days.");
-  if(!['monthly','three_days'].includes(type) && dates.length!==1) throw new Error("Choose one session for this booking type.");
+  if(type!=='three_days' && dates.length!==1) throw new Error("Choose one session for this booking type.");
   for(const d of dates) {
     const time=new Date(d).getTime(); if(!Number.isFinite(time) || time<=now || time>now+180*86400000) throw new Error("Choose a future session within six months.");
     const local=new Date(time+3600000); const h=local.getUTCHours();

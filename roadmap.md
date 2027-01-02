@@ -12,5 +12,5 @@
 - [ ] Replace placeholder testimonials / "500+" stat with verified data
 - [ ] Arena booking, private payment evidence, tracking, and confirmed receipt downloads
 - [ ] Arena bank settings, staff approval, referrals, weekly reports, and navigation
-- [ ] Arena monthly entitlement activation — waits for owner session allowance
-- [ ] Fix the arena booking error and add admin-configurable Morning, Evening, and Night season times
+- [x] Arena monthly subscription uses eight 2-hour sessions (two per week), scheduled by the Arena Director
+- [ ] Finish the arena booking-error fix and verify admin-configurable Morning, Evening, and Night season times
